@@ -1,0 +1,20 @@
+services:
+
+  # API-сервер
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./facts.txt:/app/facts.txt     # файл живёт на хосте между перезапусками
+    restart: unless-stopped
+
+  # Скрипт (одноразовый запуск)
+  collector:
+    build: .
+    command: python main.py
+    volumes:
+      - ./facts.txt:/app/facts.txt
+    profiles:
+      - script    # запускается только через: docker compose --profile script run collector
+
